@@ -1,3 +1,4 @@
+import ObservationIcon from './ObservationIcon'
 import { useEffect, useRef, useState } from 'react'
 import {
   request,
@@ -10,30 +11,6 @@ import {
   type Metric,
   type Summary,
 } from './api'
-
-function MetricIcon({ metric }: { metric: Metric }) {
-  if (metric === 'glucose') {
-    return (
-      <svg className="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
-      </svg>
-    )
-  }
-  if (metric === 'weight') {
-    return (
-      <svg className="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="5"/>
-        <path d="M7 9q5-5 10 0M12 12l2-4"/>
-      </svg>
-    )
-  }
-  return (
-    <svg className="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-      <path d="M3.22 12H9.5l1.5-3 2 6 1.5-3h4.78" />
-    </svg>
-  )
-}
 
 function MetricCard({ group, metric }: { group?: Summary; metric: Metric }) {
   const [exact, setExact] = useState(false)
@@ -52,7 +29,7 @@ function MetricCard({ group, metric }: { group?: Summary; metric: Metric }) {
   return (
     <article className={`metric-card ${metric}`}>
       <div className="card-top">
-        <span className="metric-icon" aria-hidden><MetricIcon metric={metric} /></span>
+        <ObservationIcon kind={metric} />
         <div>
           <h2>{metricNames[metric]}</h2>
           <p>{metric === 'glucose' ? 'All contexts' : metric === 'weight' ? 'Body weight' : 'Systolic / diastolic'}</p>
@@ -184,7 +161,7 @@ export default function Dashboard({ refreshSignal = 0 }: { refreshSignal?: numbe
             <section className="panel symptoms-panel">
               <div className="panel-heading">
                 <div>
-                  <h2>Symptoms</h2>
+                  <h2 className="card-top"><ObservationIcon kind="symptom" /> Symptoms</h2>
                 </div>
                 <span className="count-pill">{data.symptom_count} recorded</span>
               </div>

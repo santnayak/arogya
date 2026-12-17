@@ -1,3 +1,4 @@
+import ObservationIcon from './ObservationIcon'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { decimalValid, localNow, metricNames, request, severityNames, timezone, type Metric } from './api'
 
@@ -150,7 +151,7 @@ export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 
           className={kind === 'measurement' ? 'active' : ''}
           onClick={() => { setKind('measurement'); setError('') }}
         >
-          <span>◈</span> Measurement
+          <ObservationIcon kind={metric} /> Measurement
         </button>
         <button
           type="button"
@@ -159,7 +160,7 @@ export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 
           className={kind === 'symptom' ? 'active' : ''}
           onClick={() => { setKind('symptom'); setError('') }}
         >
-          <span>◎</span> Symptom
+          <ObservationIcon kind="symptom" /> Symptom
         </button>
       </div>
 
@@ -175,6 +176,7 @@ export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 
                     className={`metric-choice-pill ${metric === m ? 'active' : ''}`}
                     onClick={() => handleMetricChange(m)}
                   >
+                    <ObservationIcon kind={m} />
                     {metricNames[m]}
                   </button>
                 ))}

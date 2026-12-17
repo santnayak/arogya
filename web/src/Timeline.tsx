@@ -1,3 +1,4 @@
+import ObservationIcon from './ObservationIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   request,
@@ -215,14 +216,7 @@ export default function Timeline({ refreshSignal = 0 }: TimelineProps) {
 
           {group.events.map((item) => (
             <article className={`timeline-entry ${item.event_type}`} key={item.event_type + item.id}>
-              <span className={`timeline-dot ${item.event_type}`} aria-hidden>
-                {item.event_type === 'measurement' ? (
-                  item.data.metric_type === 'glucose' ? '💧' : item.data.metric_type === 'blood_pressure' ? '💓' : '⚖️'
-                ) : (
-                  '⚠️'
-                )}
-              </span>
-
+              <ObservationIcon kind={item.event_type === 'measurement' ? item.data.metric_type : 'symptom'} />
               <div className="entry-main">
                 <div className="entry-header-row">
                   <time dateTime={item.observed_at}>
@@ -295,7 +289,6 @@ export default function Timeline({ refreshSignal = 0 }: TimelineProps) {
 
       {!loading && !error && !items.length && (
         <div className="state-panel empty-timeline">
-          <span className="empty-symbol" aria-hidden>◈</span>
           <h3>No entries yet</h3>
           <p>
             Select Record to add your first measurement or symptom.

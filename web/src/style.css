@@ -63,11 +63,15 @@ main { padding: 36px 0 64px }
   padding: 24px; box-shadow: 0 4px 14px #2b396007; min-width: 0;
 }
 .metric-card { display: flex; flex-direction: column; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
-.metric-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 16px }
-.svg-icon { width: 25px }
-.glucose .metric-icon { color: #db514f; background: #ffede9 }
-.weight .metric-icon { color: #0c8b7b; background: #def7f0 }
-.blood_pressure .metric-icon { color: #3574d9; background: #e8f1ff }
+.observation-icon { width: 22px; height: 22px; flex: none }
+.observation-icon.glucose { color: #b93041; --tint: #ffede9 }
+.observation-icon.weight { color: #087968; --tint: #def7f0 }
+.observation-icon.blood_pressure { color: #265fb9; --tint: #e8f1ff }
+.observation-icon.symptom { color: #27694f; --tint: #e4f6ed }
+.card-top .observation-icon,.timeline-entry .observation-icon {
+  width: 48px; height: 48px; padding: 10px; border-radius: 16px; background: var(--tint);
+}
+.metric-choice-pill .observation-icon { display: block; margin: 0 auto 5px }
 .reading { margin: 22px 0 3px; font-size: 2rem; letter-spacing: -.04em; font-weight: 700 }
 .reading small { font-size: 1rem; color: var(--muted); letter-spacing: 0 }
 dl,.no-data { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 18px }
@@ -88,7 +92,7 @@ th { color: var(--muted); background: #f7f8fc }
 .symptom-name { overflow-wrap: anywhere }
 .timeline-panel { padding: 0; overflow: hidden }
 .timeline-entry { display: flex; gap: 14px; padding: 20px 24px; align-items: center; border-top: 1px solid var(--line) }
-.timeline-dot { color: var(--accent) }
+
 .entry-main { min-width: 0; overflow-wrap: anywhere }
 .entry-value { color: inherit; font-size: 1rem; font-weight: 600 }
 .delete-button { margin-left: auto; min-height: 44px; color: #ae2542 }
@@ -228,10 +232,10 @@ input,select,textarea { display: block; width: 100%; border: 1px solid #ccd2e3; 
   .quick-add-dialog { padding: 16px }
   .metric-choice-pill { flex: 1 1 85px }
   .quick-add-dialog button { min-height: 44px }
-  .modal-tab-switch button { padding: 6px }
+  .modal-tab-switch button { padding: 6px; flex-wrap: wrap; gap: 4px }
   .form-row { flex-wrap: wrap }
   .form-row label { min-width: 95px }
-  .timeline-dot { display: none }
+  .timeline-entry .observation-icon { width: 34px; height: 34px; padding: 5px; border-radius: 10px }
   .entry-type-pill { font-size: .7rem }
 }
 @media (prefers-reduced-motion: reduce) { .toast-notification { animation: none } }
