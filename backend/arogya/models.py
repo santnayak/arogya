@@ -49,3 +49,15 @@ class Symptom(Record, Base):
         CheckConstraint("severity BETWEEN 1 AND 5"),
         Index("ix_symptoms_timeline", "observed_at", "created_at", "id"),
     )
+
+
+class Settings(Base):
+    __tablename__ = "settings"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+    language: Mapped[str]
+    clock: Mapped[str]
+    time_zone: Mapped[str | None]
+    weight: Mapped[str]
+    glucose: Mapped[str]
+    blood_pressure: Mapped[str]
+    __table_args__ = (CheckConstraint("id = 1"),)

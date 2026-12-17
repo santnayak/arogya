@@ -1,6 +1,6 @@
-from sqlalchemy import delete, literal, select, union_all
+from sqlalchemy import delete, literal, select, union_all, update
 
-from .models import Measurement, Symptom
+from .models import Measurement, Settings, Symptom
 
 
 def record(session, model, payload):
@@ -77,3 +77,12 @@ def timeline(session, limit, offset):
             }
         )
     return {"items": items, "limit": limit, "offset": offset}
+
+
+def preferences(session, payload=None):
+    if payload is None:
+        return session.get_one(Settings, 1)
+    statement = update(Settings).where(Settings.id == 1).values(**payload.model_dump())
+    row = session.scalars(statement.returning(Settings)).one()
+    session.commit()
+    return row

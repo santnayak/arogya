@@ -26,3 +26,5 @@ Concrete limits and API shapes below are draft design decisions introduced here,
 ## PWA-first delivery direction
 
 The next delivery direction is an installable PWA, followed later by native mobile clients. See the [draft PWA plan](../pwa-plan.md) and [app build plan](../app-build-plan.md) for staged scope, privacy-preserving offline behavior, secure phone deployment and acceptance gates. This plan does not authorize implementation or replace individual feature specifications.
+
+[Settings and server preferences](F011-settings.md)

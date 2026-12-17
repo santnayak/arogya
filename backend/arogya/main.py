@@ -73,6 +73,14 @@ def create_app(engine=None):
         except SQLAlchemyError:
             return JSONResponse(status_code=503, content={"status": "unavailable"})
 
+    @app.get("/api/v1/settings", response_model=schemas.Settings)
+    def get_settings(session: Annotated[Session, Depends(get_session)]):
+        return services.preferences(session)
+
+    @app.put("/api/v1/settings", response_model=schemas.Settings)
+    def save_settings(payload: schemas.Settings, session: Annotated[Session, Depends(get_session)]):
+        return services.preferences(session, payload)
+
     @app.post("/api/v1/measurements", status_code=201, response_model=schemas.MeasurementResponse)
     def measurement(
         payload: schemas.MeasurementRequest, session: Annotated[Session, Depends(get_session)]

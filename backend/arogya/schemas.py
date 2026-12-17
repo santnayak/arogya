@@ -3,6 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
+from zoneinfo import available_timezones
 
 from pydantic import (
     AwareDatetime,
@@ -243,3 +244,21 @@ class Dashboard(BaseModel):
     symptom_count: int
     measurements: list[Annotated[ScalarSummary | PressureSummary, Field(discriminator="metric_type")]]
     symptoms: list[SymptomSummary]
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    language: Literal["en"]
+    clock: Literal["12", "24"]
+    time_zone: str | None
+    weight: Literal["kg", "lb"]
+    glucose: Literal["mg/dL", "mmol/L"]
+    blood_pressure: Literal["mmHg"]
+
+    @field_validator("time_zone")
+    @classmethod
+    def validate_zone(cls, value):
+        if value is not None and value not in available_timezones():
+            raise ValueError("Invalid time zone")
+        return value

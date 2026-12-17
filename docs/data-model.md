@@ -565,3 +565,8 @@ If information is:
 - fundamental to the domain
 
 it should generally have an explicit schema.
+## Server preferences
+
+The single-user deployment has one settings row (id 1). Its clock, optional IANA time zone,
+language and unit defaults are independent of observations. A null zone follows the device.
+Changing settings never updates stored measurements, units or timestamps. See [F011](../plans/features/F011-settings.md).
