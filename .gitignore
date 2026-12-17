@@ -1,0 +1,51 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# JavaScript / TypeScript / Expo
+node_modules/
+dist/
+build/
+coverage/
+.expo/
+web-build/
+*.tsbuildinfo
+
+# Local runtime data, health documents, exports, and backups
+/data/
+/uploads/
+/exports/
+/backups/
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.log
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
