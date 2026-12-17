@@ -1,8 +1,8 @@
+import { dayHeader, timestamp, usePreferences, zone } from './preferences'
 import ObservationIcon from './ObservationIcon'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   request,
-  dateLabel,
   displayDecimal,
   metricNames,
   severityNames,
@@ -15,23 +15,9 @@ interface TimelineProps {
 
 type CategoryFilter = 'all' | 'measurement' | 'symptom'
 
-function getDayHeader(dateString: string): string {
-  const d = new Date(dateString)
-  const today = new Date()
-  const yesterday = new Date(today)
-  yesterday.setDate(today.getDate() - 1)
-
-  if (d.toDateString() === today.toDateString()) return 'Today'
-  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday'
-  return d.toLocaleDateString(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined,
-  })
-}
-
 export default function Timeline({ refreshSignal = 0 }: TimelineProps) {
+  const settings = usePreferences()
+  const timeZone = zone(settings)
   const [items, setItems] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -125,7 +111,7 @@ export default function Timeline({ refreshSignal = 0 }: TimelineProps) {
     let currentList: Event[] = []
 
     for (const item of filteredItems) {
-      const day = getDayHeader(item.observed_at)
+      const day = dayHeader(item.observed_at, timeZone)
       if (day !== currentDay) {
         if (currentList.length > 0) {
           groups.push({ day: currentDay, events: currentList })
@@ -140,14 +126,14 @@ export default function Timeline({ refreshSignal = 0 }: TimelineProps) {
       groups.push({ day: currentDay, events: currentList })
     }
     return groups
-  }, [filteredItems])
+  }, [filteredItems, timeZone])
 
   return (
     <section className="panel timeline-panel" aria-label="Health timeline">
       <div className="timeline-toolbar">
         <div>
           <h1>Timeline</h1>
-          <p>Your measurements and symptoms, newest first.</p>
+          <p>Newest first · {timeZone}</p>
         </div>
 
         <div className="timeline-actions">
@@ -220,7 +206,7 @@ export default function Timeline({ refreshSignal = 0 }: TimelineProps) {
               <div className="entry-main">
                 <div className="entry-header-row">
                   <time dateTime={item.observed_at}>
-                    {new Date(item.observed_at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                    {timestamp(item.observed_at, settings, true)}
                   </time>
                   <span className={`entry-type-pill ${item.event_type}`}>
                     {item.event_type === 'measurement' ? 'Vital Metric' : 'Symptom'}

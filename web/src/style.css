@@ -239,3 +239,32 @@ input,select,textarea { display: block; width: 100%; border: 1px solid #ccd2e3; 
   .entry-type-pill { font-size: .7rem }
 }
 @media (prefers-reduced-motion: reduce) { .toast-notification { animation: none } }
+
+.settings { max-width: 760px; margin: auto }
+.settings .panel { margin: 20px 0 }
+.settings .panel > p { margin-top: 6px }
+.settings label {
+  display: grid; grid-template-columns: 1fr minmax(0, 48%); align-items: center;
+  gap: 8px; margin: 15px 0 0; padding-top: 15px; border-top: 1px solid var(--line);
+}
+.settings label span { display: flex; align-items: center; gap: 10px }
+.settings select { margin: 0; font-weight: 400; min-height: 44px }
+.settings select:disabled { background: #f7f8fc; opacity: 1; color: var(--muted) }
+.settings .preview { text-align: right; color: var(--accent) }
+.settings button:disabled { cursor: default }
+.form-row.observation-time { flex-wrap: wrap }
+.observation-time label:first-child { flex: 2; min-width: 170px }
+.observation-time label { min-width: 95px }
+@media (min-width: 801px) and (max-width: 960px) {
+  .private { display: none }
+}
+@media (max-width: 680px) {
+  nav button { padding: 6px 4px; min-width: 0 }
+  .record { flex-direction: column; gap: 0; padding: 4px 10px; font-size: .8rem }
+  .record span { line-height: 1.1 }
+  .settings .panel { padding: 16px }
+  .settings label { grid-template-columns: 1fr }
+  .settings .form-actions { gap: 6px }
+  .settings .button { padding: 0 10px }
+  .observation-time label:first-child { flex-basis: 100%; margin-bottom: 0 }
+}

@@ -1,20 +1,21 @@
+import { possibleInstants, usePreferences, wallTime, zone } from './preferences'
 import ObservationIcon from './ObservationIcon'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { decimalValid, localNow, metricNames, request, severityNames, timezone, type Metric } from './api'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { decimalValid, metricNames, request, severityNames, type Metric } from './api'
 
 interface QuickAddModalProps {
-  isOpen: boolean
   onClose: () => void
   onSaved: (message: string) => void
-  defaultKind?: 'measurement' | 'symptom'
 }
 
 const COMMON_SYMPTOMS = ['Headache', 'Fatigue', 'Nausea', 'Back pain', 'Dizziness', 'Insomnia']
 
-export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 'measurement' }: QuickAddModalProps) {
-  const [kind, setKind] = useState<'measurement' | 'symptom'>(defaultKind)
+export default function QuickAddModal({ onClose, onSaved }: QuickAddModalProps) {
+  const settings = usePreferences()
+  const timezone = zone(settings)
+  const [kind, setKind] = useState<'measurement' | 'symptom'>('measurement')
   const [metric, setMetric] = useState<Metric>('glucose')
-  const [unit, setUnit] = useState('mg/dL')
+  const [unit, setUnit] = useState<string>(settings.glucose)
   const [value, setValue] = useState('')
   const [systolic, setSystolic] = useState('')
   const [diastolic, setDiastolic] = useState('')
@@ -22,35 +23,25 @@ export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
   const [severity, setSeverity] = useState(3)
-  const [observed, setObserved] = useState(localNow)
+  const [initial] = useState(() => wallTime(new Date(), timezone))
+  const [day, setDay] = useState(initial.slice(0, 10))
+  const [hour, setHour] = useState(initial.slice(11, 13))
+  const [minute, setMinute] = useState(initial.slice(14))
+  const [occurrence, setOccurrence] = useState('')
+  const observed = day + 'T' + hour + ':' + minute
+  const instants = useMemo(() => possibleInstants(observed, timezone), [observed, timezone])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    setKind(defaultKind)
-  }, [defaultKind, isOpen])
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (isOpen) {
-      setError('')
-      setObserved(localNow())
-      if (!dialog.open) {
-        dialog.showModal()
-      }
-    } else {
-      if (dialog.open) {
-        dialog.close()
-      }
-    }
-  }, [isOpen])
+    dialogRef.current?.showModal()
+  }, [])
 
   function handleMetricChange(next: Metric) {
     setMetric(next)
-    setUnit(next === 'glucose' ? 'mg/dL' : next === 'weight' ? 'kg' : 'mmHg')
+    setUnit(settings[next])
     setValue('')
     setSystolic('')
     setDiastolic('')
@@ -61,13 +52,13 @@ export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 
     event.preventDefault()
     setError('')
 
-    const date = new Date(observed)
-    if (!observed || Number.isNaN(date.getTime())) {
-      setError('Enter a valid observation time.')
+    const instant = instants.length === 1 ? instants[0] : instants.find(i => i === occurrence)
+    if (!instant) {
+      setError(instants.length ? 'Select which occurrence you mean.' : 'That time does not exist in this time zone.')
       return
     }
 
-    let payload: Record<string, unknown> = { observed_at: date.toISOString() }
+    let payload: Record<string, unknown> = { observed_at: instant }
 
     if (kind === 'symptom') {
       if (!name.trim()) {
@@ -105,12 +96,6 @@ export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 
       })
       onSaved(kind === 'measurement' ? `${metricNames[metric]} observation recorded.` : `Symptom "${name}" recorded.`)
       onClose()
-      // Reset form fields
-      setValue('')
-      setSystolic('')
-      setDiastolic('')
-      setName('')
-      setNote('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save observation. Please check your entries.')
     } finally {
@@ -316,15 +301,30 @@ export default function QuickAddModal({ isOpen, onClose, onSaved, defaultKind = 
             </>
           )}
 
-          <label className="time-field">
-            Observed At
-            <input
-              type="datetime-local"
-              required
-              value={observed}
-              onChange={(e) => setObserved(e.target.value)}
-            />
-          </label>
+          <div className="form-row observation-time">
+            <label>Observed on
+              <input type="date" required value={day} onChange={e => setDay(e.target.value)} />
+            </label>
+            <label>Hour
+              <select value={hour} onChange={e => setHour(e.target.value)}>
+                {Array.from({ length: 24 }, (_, h) => {
+                  const value = String(h).padStart(2, '0')
+                  return <option key={h} value={value}>{settings.clock === '24' ? value : (h % 12 || 12) + (h < 12 ? ' AM' : ' PM')}</option>
+                })}
+              </select>
+            </label>
+            <label>Minute
+              <select value={minute} onChange={e => setMinute(e.target.value)}>
+                {Array.from({ length: 60 }, (_, m) => <option key={m}>{String(m).padStart(2, '0')}</option>)}
+              </select>
+            </label>
+          </div>
+          {instants.length > 1 && <label>Repeated time
+            <select required value={instants.includes(occurrence) ? occurrence : ''} onChange={e => setOccurrence(e.target.value)}>
+              <option value="">Choose an occurrence</option>
+              {instants.map((i, index) => <option key={i} value={i}>{index ? 'Second' : 'First'} · {i.slice(11, 16)} UTC</option>)}
+            </select>
+          </label>}
           <p className="field-help">Timezone: {timezone}</p>
         </fieldset>
 

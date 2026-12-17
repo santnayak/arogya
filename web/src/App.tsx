@@ -1,15 +1,39 @@
-import { useState } from 'react'
+import Settings from './Settings'
+import { PreferencesContext, type Preferences } from './preferences'
+import { request } from './api'
+import { useEffect, useState } from 'react'
 import Dashboard from './Dashboard'
 import Timeline from './Timeline'
 import QuickAddModal from './QuickAddModal'
 
-type View = 'dashboard' | 'timeline'
+type View = 'dashboard' | 'timeline' | 'settings'
 
 export default function App() {
   const [view, setView] = useState<View>('dashboard')
   const [toast, setToast] = useState<string | null>(null)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [refreshSignal, setRefreshSignal] = useState(0)
+
+  const [preferences, setPreferences] = useState<Preferences>()
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    request<Preferences>('/settings', { signal: controller.signal })
+      .then(data => { if (!controller.signal.aborted) setPreferences(data) })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
+    return () => controller.abort()
+  }, [attempt])
+
+  if (!preferences) return (
+    <main className="state-panel">
+      {failed ? <div role="alert">Could not load settings. <button className="button secondary"
+        onClick={() => { setFailed(false); setAttempt(n => n + 1) }}>Retry</button></div>
+        : <p role="status">Loading settings…</p>}
+    </main>
+  )
 
   const showToast = (message: string) => {
     setToast(message)
@@ -24,7 +48,7 @@ export default function App() {
   }
 
   return (
-    <div>
+    <PreferencesContext.Provider value={preferences}>
       <header className="masthead">
         <div className="bar">
           <div className="brand">
@@ -36,33 +60,40 @@ export default function App() {
             arogya
           </div>
           <nav aria-label="Main navigation">
-            <button aria-current={view === 'dashboard' ? 'page' : undefined} onClick={() => setView('dashboard')}>
+            <button disabled={saving} aria-current={view === 'dashboard' ? 'page' : undefined} onClick={() => setView('dashboard')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
               Overview
             </button>
-            <button className="button primary record" onClick={() => setQuickAddOpen(true)}>
+            <button disabled={saving} className="button primary record" onClick={() => setQuickAddOpen(true)}>
               <span aria-hidden="true">+</span> Record
             </button>
-            <button aria-current={view === 'timeline' ? 'page' : undefined} onClick={() => setView('timeline')}>
+            <button disabled={saving} aria-current={view === 'timeline' ? 'page' : undefined} onClick={() => setView('timeline')}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
               Timeline
+            </button>
+            <button disabled={saving} aria-current={view === 'settings' ? 'page' : undefined} onClick={() => setView('settings')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/>
+              </svg>
+              Settings
             </button>
           </nav>
           <span className="private">Self-hosted</span>
         </div>
       </header>
       <main>
-        {view === 'dashboard'
-          ? <Dashboard refreshSignal={refreshSignal} />
-          : <Timeline refreshSignal={refreshSignal} />}
+        {view === 'dashboard' && <Dashboard refreshSignal={refreshSignal} />}
+        {view === 'timeline' && <Timeline refreshSignal={refreshSignal} />}
+        {view === 'settings' && <Settings busy={saving} setBusy={setSaving} onSaved={next => {
+          setPreferences(next)
+          showToast('Settings saved.')
+        }} />}
       </main>
 
-      <QuickAddModal
-        isOpen={quickAddOpen}
-        defaultKind="measurement"
+      {quickAddOpen && <QuickAddModal
         onClose={() => setQuickAddOpen(false)}
         onSaved={handleQuickAddSaved}
-      />
+      />}
 
       {toast && (
         <div className="toast-notification" role="status">
@@ -70,6 +101,6 @@ export default function App() {
           <span>{toast}</span>
         </div>
       )}
-    </div>
+    </PreferencesContext.Provider>
   )
 }

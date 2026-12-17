@@ -1,11 +1,10 @@
+import { timestamp, usePreferences, zone } from './preferences'
 import ObservationIcon from './ObservationIcon'
 import { useEffect, useRef, useState } from 'react'
 import {
   request,
-  dateLabel,
   metricNames,
   severityNames,
-  timezone,
   displayDecimal,
   type DashboardData,
   type Metric,
@@ -13,6 +12,7 @@ import {
 } from './api'
 
 function MetricCard({ group, metric }: { group?: Summary; metric: Metric }) {
+  const settings = usePreferences()
   const [exact, setExact] = useState(false)
   const format = (value: string) => exact ? value : displayDecimal(value)
   const metricValue = (key: 'latest' | 'mean' | 'min' | 'max') => {
@@ -38,7 +38,7 @@ function MetricCard({ group, metric }: { group?: Summary; metric: Metric }) {
       {group ? (
         <>
           <div className="reading">{metricValue('latest')} <small>{group.unit}</small></div>
-          <p>Latest · {dateLabel(group.latest.observed_at)}</p>
+          <p>Latest · {timestamp(group.latest.observed_at, settings)}</p>
           <dl>
             <div><dt>Average</dt><dd>{metricValue('mean')}</dd></div>
             <div><dt>Lowest</dt><dd>{metricValue('min')}</dd></div>
@@ -57,6 +57,8 @@ function MetricCard({ group, metric }: { group?: Summary; metric: Metric }) {
 }
 
 export default function Dashboard({ refreshSignal = 0 }: { refreshSignal?: number }) {
+  const settings = usePreferences()
+  const timezone = zone(settings)
   const [days, setDays] = useState(7)
   const [revision, setRevision] = useState(0)
   const [data, setData] = useState<DashboardData>()
@@ -101,7 +103,7 @@ export default function Dashboard({ refreshSignal = 0 }: { refreshSignal?: numbe
       <div className="section-toolbar">
         <div>
           <h1>Health overview</h1>
-          <p>{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
+          <p>{new Date().toLocaleDateString('en', { timeZone: timezone, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
         </div>
         <div className="range-controls">
           <div className="segmented" aria-label="Time range">
@@ -143,7 +145,7 @@ export default function Dashboard({ refreshSignal = 0 }: { refreshSignal?: numbe
               <div><strong>{data.measurement_count}</strong> Measurements</div>
               <div><strong>{data.symptom_count}</strong> Symptoms logged</div>
             </div>
-            <p>{dateLabel(data.from)} – {dateLabel(data.to)} · {timezone}</p>
+            <p>{timestamp(data.from, settings)} – {timestamp(data.to, settings)} · {timezone}</p>
           </div>
           {data.measurement_count + data.symptom_count === 0 &&
             <p className="guide">Select <strong>+ Record</strong> to add a measurement or symptom.</p>}
@@ -191,7 +193,7 @@ export default function Dashboard({ refreshSignal = 0 }: { refreshSignal?: numbe
                               Level {s.latest.severity} · {severityNames[s.latest.severity - 1]}
                             </span>
                           </td>
-                          <td>{dateLabel(s.latest.observed_at)}</td>
+                          <td>{timestamp(s.latest.observed_at, settings)}</td>
                         </tr>
                       ))}
                     </tbody>
