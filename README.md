@@ -1,10 +1,13 @@
 # Arogya
 
+> [!WARNING]
+> **Vibe code alert** — Arogya is an experimental project built with AI coding assistants. The current version has no authentication. Keep it on a trusted local machine and use synthetic data until you’ve reviewed the code and verified how it handles sensitive information.
+
 A private, self-hostable health record with measurements and symptoms in one user-owned timeline.
 
 **Your health data. Your infrastructure. Your control.**
 
-The initial backend supports glucose, weight, blood pressure, symptoms, chronological history, and deletion of individual records. It uses FastAPI, SQLAlchemy, Alembic, and PostgreSQL. Web and mobile clients remain planned; you can use the API directly through its interactive documentation.
+The initial backend supports glucose, weight, blood pressure, symptoms, chronological history, and deletion of individual records. It uses FastAPI, SQLAlchemy, Alembic, and PostgreSQL. The React web dashboard includes a timeline and server-backed settings. Native mobile clients are planned.
 
 ## Run locally
 
