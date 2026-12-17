@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#eeefff"/><stop offset=".23" stop-color="#d5ddff"/><stop offset=".76" stop-color="#ffe2d6"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#eeefff"/><stop offset=".54" stop-color="#eeefff" stop-opacity="0"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-6 17 3-1-6 13 4-1-7 14 10-2v7h4v-7l10 2-7-14 4 1-6-13 3 1Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v200H0z"/>
+  <circle cx="414" cy="80" r="52" fill="#ffefdb" opacity=".4"/>
+  <circle cx="414" cy="80" r="38" fill="#fff6dc"/>
+  <path fill="#ffffff" opacity=".65" d="M205 55q6-10 23-8 22-29 48-5 18-3 27 13zm300-17q8-11 20-8 19-20 36-2 15-1 22 10z"/>
+  <path fill="none" stroke="#6162ac" stroke-width="2" stroke-linecap="round" d="M317 66q8-2 12 4 3-8 11-9m-45 19q6-2 10 3 2-6 8-7m34-37q7 0 10 4 4-6 9-6"/>
+  <path fill="#c8c0ed" d="M0 125L193 85Q217 77 236 89L327 121Q396 99 445 106L555 66Q576 58 640 86V200H0Z"/>
+  <path fill="#a4a6e4" d="M0 94Q152 62 302 118T640 96V200H0Z"/>
+  <path fill="#888ed6" d="M640 74Q557 92 485 121T284 155L640 189Z"/>
+  <path fill="#d7ddff" d="M0 142H640V200H0Z"/>
+  <path stroke="#fff2df" stroke-width="3" stroke-linecap="round" d="M383 146h54m-37 6h54m-71 6h40m-11 7h30"/>
+  <path fill="#7478c7" d="M0 130Q180 91 299 153L384 176H0Z"/>
+  <g fill="#555ba5">
+    <path d="M640 121Q581 117 527 151T327 200H640Z"/>
+    <use href="#pine" x="555" y="98"/><use href="#pine" x="575" y="89"/><use href="#pine" x="601" y="95"/>
+  </g>
+  <g fill="#404787">
+    <path d="M640 148Q560 151 465 200H640ZM0 153Q187 129 330 200H0Z"/>
+    <use href="#pine" transform="translate(610 65) scale(2.2)"/><use href="#pine" transform="translate(577 111) scale(1.4)"/>
+    <use href="#pine" transform="translate(535 134) scale(1.1)"/><use href="#pine" x="506" y="148"/>
+    <use href="#pine" x="237" y="130"/><use href="#pine" transform="translate(204 97) scale(1.7)"/>
+  </g>
+  <path fill="url(#mist)" d="M0 0h640v200H0z"/>
+</svg>
